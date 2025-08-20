@@ -1,0 +1,31 @@
+function extraerCoordenadasEnHoja() {
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("prueba");
+  const ultimaFila = hoja.getLastRow();
+
+  const enlaces = hoja.getRange(2, 3, ultimaFila - 1).getValues(); // columna C desde la fila 2
+  const coordenadas = [];
+
+  enlaces.forEach(fila => {
+    const url = fila[0];
+    let resultado = "";
+
+    if (url && typeof url === 'string') {
+      // Extrae después de ?q=
+      const match = url.match(/[?&]q=(-?\d+\.?\d*)\+(-?\d+\.?\d*)/);
+      if (match) {
+        const lat = match[1];
+        const lon = match[2];
+        resultado = `${lat}, ${lon}`;
+      } else {
+        resultado = "No encontrado";
+      }
+    } else {
+      resultado = "URL inválido";
+    }
+
+    coordenadas.push([resultado]);
+  });
+
+  // Escribe las coordenadas en la columna D (columna 4), desde la fila 2
+  hoja.getRange(2, 4, coordenadas.length, 1).setValues(coordenadas);
+}
